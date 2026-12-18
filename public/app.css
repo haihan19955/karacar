@@ -482,6 +482,8 @@ body.karaoke #view-player.active {
 }
 body.karaoke .stage-col { height: 100%; }
 body.karaoke .stage { flex: 1; height: auto; min-height: 0; }
+/* The YouTube iframe would swallow taps; in karaoke the whole screen is the show/hide target. */
+body.karaoke .yt-wrap { pointer-events: none; }
 @media (max-height: 560px), (max-width: 760px) {
   /* Short split-screen window: shrink karaoke text and the floating controls so the lyrics stay visible. */
   body.karaoke { --lyr-size-k: 54px; }

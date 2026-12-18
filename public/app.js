@@ -805,9 +805,19 @@
   function armAutoHide() {
     document.body.classList.remove('controls-hidden');
     clearTimeout(hideTimer);
-    if (S.mode === 'karaoke') hideTimer = setTimeout(() => document.body.classList.add('controls-hidden'), 4000);
+    if (S.mode === 'karaoke') hideTimer = setTimeout(() => { if ($('#sync-pad').hidden) document.body.classList.add('controls-hidden'); else armAutoHide(); }, 4000);
   }
-  ['pointerdown', 'pointermove'].forEach((ev) => document.addEventListener(ev, () => { if (S.mode === 'karaoke') armAutoHide(); }, { passive: true }));
+  // Standard karaoke behaviour: tap an empty part of the screen to show or hide the control bar.
+  // Taps on lyrics (sync), buttons or the bar itself never toggle it; using the bar keeps it up.
+  const KEEP_UI = '.controls, .stage-fabs, .sync-pad, .exit-karaoke, .lyr-line, .modal, .toast, button, input';
+  $('#stage').addEventListener('click', (e) => {
+    if (S.mode !== 'karaoke' || e.target.closest(KEEP_UI) || Date.now() - dragJustEnded < 300) return;
+    if (document.body.classList.contains('controls-hidden')) armAutoHide();
+    else { clearTimeout(hideTimer); document.body.classList.add('controls-hidden'); $('#sync-pad').hidden = true; }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (S.mode === 'karaoke' && !document.body.classList.contains('controls-hidden') && e.target.closest('.controls, .stage-fabs, .sync-pad')) armAutoHide();
+  }, { passive: true });
 
   // Same best-effort heuristic as the car's own browser behaviour: if the tab gets hidden while
   // a video is showing, switch to lyrics so audio + lyrics carry on.
